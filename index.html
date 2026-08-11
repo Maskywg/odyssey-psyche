@@ -1,0 +1,432 @@
+<title>《奧德賽》人物心理圖譜</title>
+<style>
+  :root{
+    --bg:#EEE9DF;
+    --bg-alt:#E4DECE;
+    --surface:#FBF8F1;
+    --ink:#2A2117;
+    --ink-soft:#5B5044;
+    --line:rgba(42,33,23,0.16);
+    --line-strong:rgba(42,33,23,0.28);
+    --accent-family:#A8471F;
+    --accent-gods:#2F6E62;
+    --accent-conflict:#8C6A12;
+    --accent-underworld:#5B4C86;
+    --hub-ring:#8B6F3E;
+    --font-display:"Noto Serif TC","PingFang TC","Songti TC",serif;
+    --font-body:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;
+  }
+  :root[data-theme="dark"]{
+    --bg:#141320;
+    --bg-alt:#1B1929;
+    --surface:#201E30;
+    --ink:#EDE6D6;
+    --ink-soft:#B3A99A;
+    --line:rgba(237,230,214,0.14);
+    --line-strong:rgba(237,230,214,0.26);
+    --accent-family:#E08356;
+    --accent-gods:#5FB3A1;
+    --accent-conflict:#D9A94A;
+    --accent-underworld:#A392D6;
+    --hub-ring:#C7AD75;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#141320;
+      --bg-alt:#1B1929;
+      --surface:#201E30;
+      --ink:#EDE6D6;
+      --ink-soft:#B3A99A;
+      --line:rgba(237,230,214,0.14);
+      --line-strong:rgba(237,230,214,0.26);
+      --accent-family:#E08356;
+      --accent-gods:#5FB3A1;
+      --accent-conflict:#D9A94A;
+      --accent-underworld:#A392D6;
+      --hub-ring:#C7AD75;
+    }
+  }
+
+  *{box-sizing:border-box;}
+  .page{
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, color-mix(in srgb, var(--accent-family) 10%, transparent), transparent),
+      radial-gradient(ellipse 900px 500px at 90% 105%, color-mix(in srgb, var(--accent-underworld) 12%, transparent), transparent),
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    padding:clamp(28px,5vw,64px) clamp(16px,4vw,48px) 48px;
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  .intro{max-width:760px;margin:0 auto 28px;text-align:center;}
+  .eyebrow{
+    font-family:var(--font-body);
+    font-size:12px;
+    letter-spacing:0.32em;
+    color:var(--accent-family);
+    margin:0 0 10px;
+    font-weight:600;
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:clamp(28px,4.2vw,42px);
+    margin:0 0 14px;
+    text-wrap:balance;
+    letter-spacing:0.02em;
+  }
+  .lede{
+    font-size:15px;
+    line-height:1.9;
+    color:var(--ink-soft);
+    margin:0 auto;
+    max-width:64ch;
+  }
+
+  .legend{
+    list-style:none;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px 22px;
+    margin:22px 0 0;
+    padding:0;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  .legend li{display:flex;align-items:center;gap:7px;}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .dot-family{background:var(--accent-family);}
+  .dot-gods{background:var(--accent-gods);}
+  .dot-conflict{background:var(--accent-conflict);}
+  .dot-underworld{background:var(--accent-underworld);}
+
+  .wave-divider{
+    display:block;
+    width:100%;
+    height:18px;
+    margin:30px 0;
+    color:var(--line-strong);
+  }
+  .wave-divider path{
+    fill:none;
+    stroke:currentColor;
+    stroke-width:1.5;
+  }
+
+  .map-scroll{
+    overflow-x:auto;
+    padding-bottom:6px;
+  }
+  .map-canvas{
+    position:relative;
+    width:100%;
+    min-width:1150px;
+    aspect-ratio:1500/1420;
+    background:var(--bg-alt);
+    border:1px solid var(--line);
+    border-radius:20px;
+  }
+  .map-svg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+  }
+  .branch{
+    fill:none;
+    stroke-width:2.6;
+    stroke-linecap:round;
+    stroke-dasharray:1000;
+    stroke-dashoffset:1000;
+    animation:draw 1s ease-out forwards;
+    opacity:0.85;
+  }
+  .branch-family{stroke:var(--accent-family);}
+  .branch-gods{stroke:var(--accent-gods);}
+  .branch-conflict{stroke:var(--accent-conflict);}
+  .branch-underworld{stroke:var(--accent-underworld);}
+
+  .hub{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    width:172px;
+    height:172px;
+    border-radius:50%;
+    background:
+      radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--surface) 92%, white), var(--surface));
+    border:2px solid var(--hub-ring);
+    box-shadow:0 0 0 5px var(--bg-alt), 0 0 0 6px var(--line);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    z-index:3;
+    animation:pop .5s cubic-bezier(.2,.8,.3,1.2) both;
+  }
+  .hub-eyebrow{
+    font-size:10px;
+    letter-spacing:0.22em;
+    color:var(--hub-ring);
+    font-weight:600;
+  }
+  .hub-title{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:26px;
+    margin-top:4px;
+    line-height:1.15;
+  }
+  .hub-sub{
+    font-size:11.5px;
+    color:var(--ink-soft);
+    margin-top:3px;
+    letter-spacing:0.08em;
+  }
+
+  .card{
+    position:absolute;
+    width:210px;
+    transform:translate(-50%,-50%);
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-left:4px solid var(--accent-family);
+    border-radius:10px;
+    padding:12px 13px 13px;
+    box-shadow:0 6px 18px -10px rgba(0,0,0,0.35);
+    z-index:2;
+    opacity:0;
+    animation:rise .55s ease-out forwards;
+  }
+  .card-gods{border-left-color:var(--accent-gods);}
+  .card-conflict{border-left-color:var(--accent-conflict);}
+  .card-underworld{border-left-color:var(--accent-underworld);}
+  .card-hero{
+    width:210px;
+    border-left-width:5px;
+    box-shadow:0 10px 24px -12px rgba(0,0,0,0.45);
+  }
+
+  .card h3{
+    font-family:var(--font-display);
+    font-size:16px;
+    font-weight:700;
+    margin:0 0 6px;
+    line-height:1.3;
+  }
+  .card .tag{
+    display:block;
+    font-family:var(--font-body);
+    font-weight:400;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-top:2px;
+  }
+  .card ul{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .card li{
+    font-size:12px;
+    line-height:1.55;
+    color:var(--ink-soft);
+    padding-left:10px;
+    position:relative;
+  }
+  .card li::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:6px;
+    width:4px;
+    height:4px;
+    border-radius:50%;
+    background:var(--accent-family);
+  }
+  .card-gods li::before{background:var(--accent-gods);}
+  .card-conflict li::before{background:var(--accent-conflict);}
+  .card-underworld li::before{background:var(--accent-underworld);}
+  .card li b{
+    color:var(--ink);
+    font-weight:600;
+    margin-right:4px;
+  }
+
+  .card:nth-of-type(1){animation-delay:.55s;}
+  .card:nth-of-type(2){animation-delay:.62s;}
+  .card:nth-of-type(3){animation-delay:.69s;}
+  .card:nth-of-type(4){animation-delay:.76s;}
+  .card:nth-of-type(5){animation-delay:.83s;}
+  .card:nth-of-type(6){animation-delay:.90s;}
+  .card:nth-of-type(7){animation-delay:.97s;}
+  .card:nth-of-type(8){animation-delay:1.04s;}
+  .card:nth-of-type(9){animation-delay:1.11s;}
+  .card:nth-of-type(10){animation-delay:1.18s;}
+  .card:nth-of-type(11){animation-delay:1.25s;}
+
+  @keyframes draw{to{stroke-dashoffset:0;}}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-50%) scale(.7);}to{opacity:1;transform:translate(-50%,-50%) scale(1);}}
+  @keyframes rise{from{opacity:0;transform:translate(-50%,-42%);}to{opacity:1;transform:translate(-50%,-50%);}}
+
+  .hint{
+    text-align:center;
+    font-size:12px;
+    color:var(--ink-soft);
+    margin:16px 0 0;
+  }
+  .foot{
+    text-align:center;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    opacity:0.75;
+    margin:6px 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .branch,.hub,.card{animation:none !important;stroke-dashoffset:0;opacity:1;}
+  }
+
+  @media (max-width:640px){
+    .lede{font-size:14px;}
+  }
+</style>
+
+<div class="page">
+  <header class="intro">
+    <p class="eyebrow">HOMER · ΟΔΥΣΣΕΙΑ</p>
+    <h1>《奧德賽》人物心理圖譜</h1>
+    <p class="lede">十一個角色，面對創傷、等待與回家的不同方式。以下依「核心家族」「女神與魔法之島」「衝突與威脅」「冥界亡魂」四條支線，整理文本中透露出的心理狀態。</p>
+    <ul class="legend">
+      <li><span class="dot dot-family"></span>核心家族</li>
+      <li><span class="dot dot-gods"></span>女神與魔法之島</li>
+      <li><span class="dot dot-conflict"></span>衝突與威脅</li>
+      <li><span class="dot dot-underworld"></span>冥界亡魂</li>
+    </ul>
+  </header>
+
+  <svg class="wave-divider" viewBox="0 0 1200 24" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,12 Q30,-4 60,12 T120,12 T180,12 T240,12 T300,12 T360,12 T420,12 T480,12 T540,12 T600,12 T660,12 T720,12 T780,12 T840,12 T900,12 T960,12 T1020,12 T1080,12 T1140,12 T1200,12"/>
+  </svg>
+
+  <div class="map-scroll">
+    <div class="map-canvas">
+      <svg class="map-svg" viewBox="0 0 1500 1420" preserveAspectRatio="xMidYMid meet" role="img" aria-label="奧德賽人物心理圖譜：中央為奧德賽主題，四條支線分別連向核心家族、女神與魔法之島、衝突與威脅、冥界亡魂共十一位角色">
+        <path class="branch branch-family" d="M750,720 Q542.5,519.4 265,440"/>
+        <path class="branch branch-family" d="M750,720 Q670.6,442.5 470,235"/>
+        <path class="branch branch-family" d="M750,720 Q820,440 750,160"/>
+        <path class="branch branch-family" d="M750,720 Q950.6,512.5 1030,235"/>
+        <path class="branch branch-family" d="M750,720 Q1027.5,640.6 1235,440"/>
+        <path class="branch branch-gods" d="M750,720 Q1013.6,837.6 1302,817"/>
+        <path class="branch branch-gods" d="M750,720 Q919.5,953.6 1179,1080"/>
+        <path class="branch branch-conflict" d="M750,720 Q754.9,1008.6 895,1261"/>
+        <path class="branch branch-conflict" d="M750,720 Q609.9,972.4 605,1261"/>
+        <path class="branch branch-underworld" d="M750,720 Q490.5,846.4 321,1080"/>
+        <path class="branch branch-underworld" d="M750,720 Q462,699.8 198,817"/>
+      </svg>
+
+      <div class="hub" style="left:50%;top:50.70%">
+        <span class="hub-eyebrow">ΟΔΥΣΣΕΙΑ</span>
+        <span class="hub-title">奧德賽</span>
+        <span class="hub-sub">心理圖譜</span>
+      </div>
+
+      <article class="card card-hero" style="left:50%;top:11.27%">
+        <h3>奧德修斯<span class="tag">多謀者・伊薩卡王</span></h3>
+        <ul>
+          <li><b>創傷與過度警覺</b>十年征戰漂流，見證部下盡歿</li>
+          <li><b>身分的偽裝與分裂</b>屢次隱姓埋名，卻又渴望被真正認出</li>
+          <li><b>驕傲反噬</b>忍不住向巨人報上真名，招來詛咒</li>
+          <li><b>掌控欲</b>歸鄉後精密佈局，拒絕倉促相認</li>
+        </ul>
+      </article>
+
+      <article class="card" style="left:68.67%;top:16.55%">
+        <h3>潘妮洛普<span class="tag">妻・伊薩卡王后</span></h3>
+        <ul>
+          <li><b>懸置的哀傷</b>二十年不知生死，無法哀悼也無法期待</li>
+          <li><b>隱性反抗</b>織布又拆布，以拖延對抗無實權處境</li>
+          <li><b>情緒壓抑</b>強忍悲憤，長期維持人前鎮定</li>
+        </ul>
+      </article>
+
+      <article class="card" style="left:31.33%;top:16.55%">
+        <h3>特勒馬科斯<span class="tag">子</span></h3>
+        <ul>
+          <li><b>缺席父親情結</b>無父成長，缺乏權威感與自信</li>
+          <li><b>認同焦慮</b>藉尋父之旅完成從男孩到男人的蛻變</li>
+          <li><b>壓抑的憤怒</b>目睹家產被占、母親受辱，積怨待發</li>
+        </ul>
+      </article>
+
+      <article class="card" style="left:17.67%;top:30.99%">
+        <h3>萊爾提斯<span class="tag">父</span></h3>
+        <ul>
+          <li><b>憂鬱退隱</b>自我放逐鄉間農地，近乎隱居</li>
+          <li><b>習得性無助</b>長期不敢抱持希望，兒子歸來才復甦</li>
+        </ul>
+      </article>
+
+      <article class="card" style="left:82.33%;top:30.99%">
+        <h3>歐律克蕾亞<span class="tag">老奶媽</span></h3>
+        <ul>
+          <li><b>忠誠與情感壓抑</b>終身盡忠，情緒需求長期隱而不顯</li>
+        </ul>
+      </article>
+
+      <article class="card card-gods" style="left:86.8%;top:57.54%">
+        <h3>瑟西<span class="tag">埃埃亞島女神</span></h3>
+        <ul>
+          <li><b>以操控建立安全感</b>先發制人馴服闖入的男性</li>
+          <li><b>孤島式孤獨</b>法力強大卻獨居，行為透露渴望陪伴</li>
+        </ul>
+      </article>
+
+      <article class="card card-gods" style="left:78.6%;top:76.06%">
+        <h3>卡呂普索<span class="tag">奧古吉亞島女神</span></h3>
+        <ul>
+          <li><b>佔有式依附</b>軟禁奧德修斯七年，分離焦慮強烈</li>
+          <li><b>被壓抑的憤懣</b>不滿神界對女神愛戀的雙重標準</li>
+        </ul>
+      </article>
+
+      <article class="card card-conflict" style="left:59.67%;top:88.80%">
+        <h3>獨眼巨人<span class="tag">波呂斐摩斯</span></h3>
+        <ul>
+          <li><b>自戀式暴怒</b>被弱者智取而蒙羞，怒火遠甚於失明本身</li>
+        </ul>
+      </article>
+
+      <article class="card card-conflict" style="left:40.33%;top:88.80%">
+        <h3>求婚者群體<span class="tag">侵占家產的一百餘人</span></h3>
+        <ul>
+          <li><b>群體去責任化</b>仗著人多，做出個別未必敢做之惡</li>
+          <li><b>特權心態</b>長期霸占他人家產卻毫無罪惡感</li>
+        </ul>
+      </article>
+
+      <article class="card card-underworld" style="left:21.4%;top:76.06%">
+        <h3>阿基里斯之魂<span class="tag">冥界・希臘第一勇士</span></h3>
+        <ul>
+          <li><b>存在焦慮與悔恨</b>寧為人間奴隸，不做冥界之王</li>
+        </ul>
+      </article>
+
+      <article class="card card-underworld" style="left:13.2%;top:57.54%">
+        <h3>阿伽門農之魂<span class="tag">冥界・聯軍統帥</span></h3>
+        <ul>
+          <li><b>背叛創傷</b>死於妻子之手，對親密關係的信任永久受創</li>
+        </ul>
+      </article>
+
+    </div>
+  </div>
+  <p class="hint">提示：手機請左右滑動查看完整圖譜</p>
+  <p class="foot">依荷馬《奧德賽》文本整理，供讀書會 / 課堂討論參考</p>
+</div>
